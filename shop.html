@@ -10,6 +10,39 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <div class="storefront-wrapper">
+
+    <div class="shipping-announcement"><span>READY FOR WHAT’S OUT THERE. FREE U.S. SHIPPING ON ORDERS $75+</span><span>↗</span></div>
+
+    <nav class="main-navigation">
+        <a href="index.html" class="brand-link">
+            <svg class="vector-icon" width="36" height="33" viewBox="0 0 36 33" fill="none"><path d="M18 2L33 30H3L18 2Z" stroke="#f26632" stroke-width="2"/></svg>
+            <span class="wordmark"><span class="brand-name">ULTIMATE SURVIVAL</span><span class="brand-descriptor">SHOP / OUTDOOR ESSENTIALS</span></span>
+        </a>
+        <div class="shopping-navigation">
+            <a href="shop.html" class="nav-link">Shop all</a>
+            <a href="shop.html" class="nav-link">Survival kits</a>
+            <a href="shop.html" class="nav-link">Camp &amp; trail</a>
+            <a href="index.html#notes" class="nav-link">Field notes</a>
+            <a href="shop.html" class="nav-link sale-link">Last chance</a>
+        </div>
+        <div class="customer-tools">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <svg width="13" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <button class="shopping-bag" title="Open cart" aria-label="Open cart">
+            <svg width="15" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span id="bag-count" class="bag-count">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <section class="section catalog-section">
+        <div class="catalog-header"><h2 class="section-title">Field-Tested Equipment Collection</h2><p>Equipped for endurance, verified by experts.</p></div>
+        <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter by item type"></div>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+        <div id="product-grid" class="product-grid"></div>
+    </section>
+    
     <script src="script.js"></script>
 </body>
 </html>
