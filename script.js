@@ -24,3 +24,34 @@ const dictShop = {
     "Mosquito Repellent": {price: 8.95, stock: 55, type: "First aid & safety", image: "https://tse1.mm.bing.net/th/id/OIP.EDvTn3msiMn4za1nj5peMgHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
     "Walkie Talkies":     {price: 44.95, stock: 16, type: "First aid & safety", image: "https://i5.walmartimages.com/seo/Cobra-RX385-Two-Way-Radios-Pair-Rugged-Water-Resistant-Walkie-Talkies-32-mile-Extended-Range-40-Channels-NOAA-Weather-Chanels-Alerts_9a71928a-9ca8-444b-ba48-4ffeee2cdc0b_1.e9b096735cd8ef437b51b41109df2d14.jpeg"},
 };
+
+function addToCart(name, qty) {
+    const product = dictShop[name];
+    if (!product || product.stock <= 0) return;
+    const amount = Math.min(qty, product.stock);
+    const line = Cart.find(i => i.name === name);
+    if (line) line.quantity += amount;
+    else Cart.push({name, quantity: amount, price: 0});
+    (line || Cart[Cart.length - 1]).price = (line || Cart[Cart.length - 1]).quantity * product.price;
+    product.stock -= amount;
+    saveCart();
+}
+
+function removeFromCart(name, qty) {
+    const line = Cart.find(i => i.name === name);
+    if (!line) return;
+    const amount = Math.min(qty, line.quantity);
+    line.quantity -= amount;
+    line.price = line.quantity * dictShop[name].price;
+    dictShop[name].stock += amount;
+    if (line.quantity === 0) Cart = Cart.filter(i => i.name !== name);
+    saveCart();
+}
+
+const DISCOUNTS = {MRBEAST: .25, SAVE20: .2, BLACKFRIDAY: .5, NEWUSER: .1, FREE: 1};
+
+function totalPrice(code) {
+    const subtotal = Cart.reduce((s, i) => s + i.price, 0);
+    const rate = DISCOUNTS[(code || "").trim().toUpperCase()] || 0;
+    return {total: subtotal * (1 - rate), discount: rate * 100 + "%", amount: subtotal * rate};
+}
