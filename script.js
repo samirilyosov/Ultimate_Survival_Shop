@@ -55,3 +55,97 @@ function totalPrice(code) {
     const rate = DISCOUNTS[(code || "").trim().toUpperCase()] || 0;
     return {total: subtotal * (1 - rate), discount: rate * 100 + "%", amount: subtotal * rate};
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    const $ = id => document.getElementById(id);
+    const grid = $("product-grid"), drawer = $("cart-drawer"), backdrop = $("cart-backdrop");
+    let activeCode = "";
+    const params = new URLSearchParams(location.search);
+    let activeType = TYPES.includes(params.get("type")) ? params.get("type") : "All";
+    const filterBar = $("filter-bar");
+
+    const setCart = open => { drawer.classList.toggle("open", open); backdrop.classList.toggle("open", open); };
+
+    function renderFilters() {
+        if (!filterBar) return;
+        const count = t => Object.values(dictShop).filter(d => t === "All" || d.type === t).length;
+        filterBar.innerHTML = ["All", ...TYPES].map(t => `
+            <button class="filter-btn ${t === activeType ? "active" : ""}" data-type="${t}" aria-pressed="${t === activeType}">${t} <span>${count(t)}</span></button>`).join("");
+    }
+
+    function renderCatalog() {
+        if (!grid) return;
+        const items = Object.entries(dictShop).filter(([, d]) => activeType === "All" || d.type === activeType);
+        const result = $("result-count");
+        if (result) result.textContent = `Showing ${items.length} item${items.length === 1 ? "" : "s"}${activeType === "All" ? "" : " in " + activeType}`;
+        grid.innerHTML = items.map(([name, d]) => `
+            <div class="product-card">
+                <div class="product-image-container"><img src="${d.image}" alt="${name}" loading="lazy"></div>
+                <div class="product-info">
+                    <h3>${name}</h3>
+                    <div class="product-meta">
+                        <span class="product-price">${money(d.price)}</span>
+                        <span class="product-stock ${d.stock === 0 ? "out-of-stock" : ""}">${d.stock > 0 ? d.stock + " in stock" : "Sold Out"}</span>
+                    </div>
+                </div>
+                <button class="add-to-cart-btn" data-name="${name}" ${d.stock === 0 ? "disabled" : ""}>${d.stock > 0 ? "Add to Pack" : "Out of Stock"}</button>
+            </div>`).join("");
+    }
+
+    function updateUI() {
+        renderCatalog();
+        const count = Cart.reduce((s, i) => s + i.quantity, 0);
+        document.querySelectorAll("#bag-count").forEach(el => el.textContent = count);
+        $("drawer-item-count").textContent = count;
+
+        $("cart-items-container").innerHTML = Cart.length ? Cart.map(i => `
+            <div class="cart-item-row">
+                <div class="cart-item-info"><h4>${i.name}</h4><p>Qty: ${i.quantity}</p></div>
+                <div class="cart-item-controls">
+                    <span class="item-total-price">${money(i.price)}</span>
+                    <button class="cart-qty-btn inc-btn" data-name="${i.name}" aria-label="Add one">+</button>
+                    <button class="cart-qty-btn dec-btn" data-name="${i.name}" aria-label="Remove one">-</button>
+                </div>
+            </div>`).join("") : `<p class="empty-cart-msg">Your survival pack is empty.</p>`;
+
+        const r = totalPrice(activeCode);
+        $("cart-subtotal").textContent = money(Cart.reduce((s, i) => s + i.price, 0));
+        $("cart-discount-display").textContent = r.discount;
+        $("cart-discount-amount").textContent = "-" + money(r.amount);
+        $("cart-final-total").textContent = money(r.total);
+    }
+
+    // One delegated listener handles catalog, home-page cards and cart buttons
+    document.addEventListener("click", e => {
+        const btn = e.target.closest("button[data-name]");
+        if (!btn) return;
+        const name = btn.dataset.name;
+        if (btn.classList.contains("dec-btn")) removeFromCart(name, 1);
+        else addToCart(name, 1);
+        updateUI();
+    });
+
+    document.querySelector(".shopping-bag").addEventListener("click", () => setCart(!drawer.classList.contains("open")));
+    $("close-cart").addEventListener("click", () => setCart(false));
+    backdrop.addEventListener("click", () => setCart(false));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setCart(false); });
+    $("apply-discount-btn").addEventListener("click", () => { activeCode = $("discount-code-input").value; updateUI(); });
+
+    if (filterBar) filterBar.addEventListener("click", e => {
+        const btn = e.target.closest(".filter-btn");
+        if (!btn) return;
+        activeType = btn.dataset.type;
+        history.replaceState(null, "", activeType === "All" ? "shop.html" : "?type=" + encodeURIComponent(activeType));
+        renderFilters();
+        renderCatalog();
+    });
+
+    // Home-page tabs (visual only for now)
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+    }));
+
+    renderFilters();
+    updateUI();
+});
