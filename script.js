@@ -25,6 +25,16 @@ const dictShop = {
     "Walkie Talkies":     {price: 44.95, stock: 16, type: "First aid & safety", image: "https://i5.walmartimages.com/seo/Cobra-RX385-Two-Way-Radios-Pair-Rugged-Water-Resistant-Walkie-Talkies-32-mile-Extended-Range-40-Channels-NOAA-Weather-Chanels-Alerts_9a71928a-9ca8-444b-ba48-4ffeee2cdc0b_1.e9b096735cd8ef437b51b41109df2d14.jpeg"},
 };
 
+let Cart = [];
+try { Cart = JSON.parse(localStorage.getItem("survival_cart") || "[]"); } catch (e) { Cart = []; }
+Cart = Cart.filter(i => dictShop[i.name]);
+Cart.forEach(i => { dictShop[i.name].stock = Math.max(0, dictShop[i.name].stock - i.quantity); });
+
+const TYPES = ["Fire & warmth", "Water & filtration", "Shelter & sleep", "Tools & navigation", "First aid & safety", "Food & cooking", "Lighting & power"];
+
+const money = n => "$" + n.toFixed(2);
+const saveCart = () => { try { localStorage.setItem("survival_cart", JSON.stringify(Cart)); } catch (e) {} };
+
 function addToCart(name, qty) {
     const product = dictShop[name];
     if (!product || product.stock <= 0) return;
